@@ -3,23 +3,15 @@
 <head>
 <title>Mana Spēle</title>
 <style>
-/* Te sākas CSS dizains*/
 body {
   text-align: center;
-/* Uzlieku, lai spēles laukums stāvētu tieši lapas vidū */
   background-color: #f0f0f0;
-/* Iekrāsoju fonu /*
 }
 canvas {
-/* Mainu dizainu pašam spēles laukumam */
   background: black;
-/* Uzlieku melnu fonu */
   display: block;
-/* Noādu, ka šis laukums ir kā atsevišķs, neatkarīga daļa */
   margin: 20px auto;
-/* Lieku atstarpi no augšas */
 }
-/* Beidzas laukuma dizains */
 </style>
 </head>
 <body>
@@ -27,288 +19,156 @@ canvas {
 <script>
 
 let canvas = document.getElementById("myCanvas");
-// Atrodu mūsu spēles laukumu programmā pēc tā ID name
 let ctx = canvas.getContext("2d");
-// Paņemu 2D zīmēšanas rīku
 let x = canvas.width / 2;
-// Bumbiņas sākuma vieta būs tieši pa vidu 
 let y = canvas.height - 30;
 let dx = 2;
 let dy = -2;
 let ballRadius = 10;
-// Bumbiņas izmērs būs 10 pikseļi
 let paddleHeight = 10;
-// Platformas biezums būs 10 pikseļi
 let paddleWidth = 75;
-// Platformas platums būs 75 pikseļi
 let paddleX = (canvas.width - paddleWidth) / 2;
-// Platformas sākuma pozīcija būs tieši laukuma vidū h
 let rightPressed = false;
-// Mainīgais, kas atceras, vai labā bultiņa ir nospiesta 
 let leftPressed = false;
-// Mainīgais, kas atceras, vai kreisā bultiņa ir nospiesta 
 let brickRowCount = 3;
-// Uzlieku, ka būs 3 rindas ar blokiem
 let brickColumnCount = 5;
-// Katrā rindā salieku 5 blokus pēc kārtas
 let brickWidth = 75;
-// Katra bloka platums būs 75 pikseļi
 let brickHeight = 20;
-// Katra bloka augstums jeb biezums būs 20 pikseļi
 let brickPadding = 10;
-// Atstarpe starp blokiem, lai tie nesalīp kopā vienā lielā sienā
 let brickOffsetTop = 30;
-// Cik liela atkāpe būs no pašas augšas līdz pirmajam blokam
 let brickOffsetLeft = 30;
-// Cik liela atkāpe būs no kreisās malas līdz pirmajam blokam
 let score = 0;
-// Spēles sākumā punkti
 
 let bricks = [];
-// Izveidoju tukšu sarakstu, kurā glabāšu informāciju par visiem blokiem
 for(let c = 0; c < brickColumnCount; c++) {
-// Cikls, kas iet cauri visām 5 kolonnām
     bricks[c] = [];
-    // Katrai kolonnai uztaisu atsevišķu apakšsarakstu rindiņām
     for(let r = 0; r < brickRowCount; r++) {
-    // Otrs cikls, kas iet cauri visām 3 rindām katrā kolonnā
         bricks[c][r] = { x: 0, y: 0, status: 1 };
-        // Katram blokam iedodu koordinātas un statusu 1 (tas nozīmē, ka tas ir vesels)
     }
-    // Beidzas rindu cikls
 }
-// Beidzas kolonnu cikls, un visi bloki tagad ir sagatavoti datora atmiņā
 
 document.addEventListener("keydown", keyDownHandler, false);
-// Dators seko vai ir nospiests kāds taustiņš
 document.addEventListener("keyup", keyUpHandler, false);
-// Dators seko vai ir atspiests kāds taustiņš
 
 function keyDownHandler(e) {
-// Funkcija, kas nostrādā tieši tajā sekundē, kad taustiņš tiek nospiesta
     if(e.key == "Right" || e.key == "ArrowRight") {
-    // Pārbaudu, vai nospiestais taustiņš ir labā bultiņa
         rightPressed = true;
-        // Ja ir, tad dators to noraksta
     }
-    // Beidzas labās bultiņas pārbaude
     else if(e.key == "Left" || e.key == "ArrowLeft") {
-    // Ja nav labā, pārbaudu, vai tā nav kreisā bultiņa
         leftPressed = true;
-        // Ja ir, dators to noraksta
     }
-    // Beidzas kreisās bultiņas pārbaude
 }
-// Beidzas pogas nospiešanas funkcija
 
 function keyUpHandler(e) {
-// Funkcija, kas nostrādā tad, kad taustiņš tiek palaista vaļā
     if(e.key == "Right" || e.key == "ArrowRight") {
-    // Pārbaude, vai tika atlaista tieši labā bultiņa
         rightPressed = false;
-        // Ja ir dators noraksta to
     }
-    // Beidzas labās bultiņas pārbaude
     else if(e.key == "Left" || e.key == "ArrowLeft") {
-    // Pārbaudu, vai tika atlaista kreisā bultiņa
         leftPressed = false;
-        // Ja ir dators noraksta to
     }
-    // Beidzas kreisās bultiņas pārbaude
 }
-// Beidzas pogas atlaišanas funkcija
 
 function collisionDetection() {
-// Funkcija, kas visu laiku skatās, vai bumbiņa nav ietriekusies kādā blokā
     for(let c = 0; c < brickColumnCount; c++) {
-    // Kolonnu pārbaude
         for(let r = 0; r < brickRowCount; r++) {
-        // Rindu pārbaude
             let b = bricks[c][r];
-            // Paņemts konkrēts bloks
             if(b.status == 1) {
-            // Pārbaude, vai šis bloks vispār vēl eksistē un nav jau sasists
                 if(x > b.x && x < b.x + brickWidth && y > b.y && y < b.y + brickHeight) {
-                // Sarežģīta pārbaude, vai bumbiņas koordinātas ir iegājušas iekšā bloka rāmī
                     dy = -dy;
-                    // Ja bumba trāpīja blokam, lieku tai atlekt uz pretējo pusi 
                     b.status = 0;
-                    // Nomainu bloka statusu uz 0, lai tas pazūd no ekrāna
                     score++;
-                    // Pieskaitu spēlētājam vienu punktu 
                     if(score == brickRowCount * brickColumnCount) {
-                    // Pārbaude, vai mani punkti ir vienādi ar kopējo bloku skaitu 
                         alert("TU UZVARĒJI! APSVEICU!");
-                        // Izmetu uzlecošo logu ar ziņu, ka spēle ir beigta
                         document.location.reload();
-                        // Restartēju lapu, lai varētu spēlēt no jauna
                     }
-                    // Beidzas uzvaras pārbaude
                 }
-                // Beidzas sadursmes matemātikas pārbaude
             }
-            // Beidzas statusa pārbaude
         }
-        // Beidzas rindu cikls
     }
-    // Beidzas kolonnu cikls
 }
-// Beidzas lielā sadursmju pārbaudes funkcija
 
 function drawBall() {
-// Funkcija, kuras uzdevums ir uzzīmēt bumbiņu
     ctx.beginPath();
-    // Definēta jauna forma
     ctx.arc(x, y, ballRadius, 0, Math.PI*2);
-    //  Apļa izveide
     ctx.fillStyle = "#0095DD";
-    // mainu krāsu
     ctx.fill();
-    // Aizpildu apļa iekšpusi ar to zilo krāsu
     ctx.closePath();
-    // Pabeidzu šīs formas veidošanu
 }
-// Beidzas bumbiņas veidosanas funkcija
 
 function drawPaddle() {
-// Funkcija, kas izveido platformu
     ctx.beginPath();
-    // Tiek definēta forma
     ctx.rect(paddleX, canvas.height-paddleHeight, paddleWidth, paddleHeight);
-    // Izveidoju taisnstūri pašā laukuma apakšā 
     ctx.fillStyle = "#0095DD";
-    // Nokrāsoju platformu 
     ctx.fill();
-    // Aizpildu taisnstūri ar krāsu
     ctx.closePath();
-    // Pabeidzu platformas veidošanu
 }
-// Beidzas platformas vediošanas funkciju
 
 function drawBricks() {
-// Funkcija, kas uz ekrāna sazīmē visus blokus, kas vēl ir veseli
     for(let c = 0; c < brickColumnCount; c++) {
-    // Cikls pa kolonnām
         for(let r = 0; r < brickRowCount; r++) {
-        // Cikls pa rindām
                 if(bricks[c][r].status == 1) {
-                // Sazīmēju bloku tikai tad, ja tā statuss joprojām ir 1 
                     let brickX = (c * (brickWidth + brickPadding)) + brickOffsetLeft;
-                    // Aprēķinu precīzu X vietu blokas, lai starp tiem būtu atstarpes
                     let brickY = (r * (brickHeight + brickPadding)) + brickOffsetTop;
-                    // Aprēķinu precīzu Y vietu blokam rindā
                     bricks[c][r].x = brickX;
-                    // Saglabāju šo aprēķināto X vietu atmiņā, lai vēlāk strādātu sadursmes
                     bricks[c][r].y = brickY;
-                    // Saglabāju Y vietu atmiņā
                     ctx.beginPath();
-                    // Sāku definēt konkrētu bloku
                     ctx.rect(brickX, brickY, brickWidth, brickHeight);
-                    // Uzzīmēju taisnstūra formu blokam
                     ctx.fillStyle = "#0095DD";
-                    // krāsa zila
                     ctx.fill();
-                    // Aizkrāsoju bloka iekšpusi
                     ctx.closePath();
-                    // Pabeidzu šī bloka definēšanu
                 }
-               
             }
-            // Beidzas rindu cikls
         }
-        // Beidzas kolonnu cikls
 }
-// Beidzas funkcija
 
 function drawScore() {
-// Funkcija, kas parāda punktus augšējā stūrī
     ctx.font = "16px Arial";
-    // Izvēlos teksta izmēru  un parastu fontu kā datorā
     ctx.fillStyle = "white";
-    // Teksta krāsa balta
     ctx.fillText("Punkti: " + score, 8, 20);
-    // Uzrakstu vārdu "Punkti:", pielieku klāt ciparu un nolieku stūrī
 }
-// Beidzas punktu rādīšanas funkcija
 
 function draw() {
-// Funkcija kas rāda animāciju
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Sākumā nodzēšu visu ekrānu tīru
     drawBricks();
-    // Parādu visus blokus, kas vēl palikuši
     drawBall();
-    // Parādu bumbiņu tās jaunajā vietā
     drawPaddle();
-    // Parādu dēlīti tādā pozīcijā, kur tas ir pabīdīts
     drawScore();
-    // Parādu aktuālos punktus ekrānā
     collisionDetection();
-    // Pārbaudu, vai bumba šajā sekundes daļā nav kaut kam uztriekusies virsū
 
     if(x + dx > canvas.width - ballRadius || x + dx < ballRadius) {
-    // Skatos, vai bumbiņa nav sasniegusi labo vai kreiso laukuma malu
         dx = -dx;
-        // Ja sasniedza, lieku tai atlekt un lidot uz otru pusi 
     }
-    // Beidzas sānu malu pārbaude
 
     if(y + dy < ballRadius) {
-    // Skatos, vai bumbiņa nav ietriekusies pašos griestos augšā
         dy = -dy;
-        // Ja ietriecās griestos, lieku tai lidot uz leju
     }
-    // Beidzas griestu pārbaude
     else if(y + dy > canvas.height - ballRadius) {
-    // Ja bumbiņa neietriecās griestos, pārbaudu, vai tā nekrīt pašā apakšā pie zemes
         if(x > paddleX && x < paddleX + paddleWidth) {
-        // Pārbaudu, vai tajā vietā apakšā stāv mūsu platforma
             dy = -dy;
-            // Ja platforma tur ir bumbiņa atlec
         }
-        // Beidzas platformas glābšanas pārbaude
         else {
-        // Šī daļa nostrādā, ja platformas tur nebija un bumbiņa reāli pieskaras zemei 
             x = canvas.width / 2;
-            // Respawn
             y = canvas.height / 2;
-            // Respawn
             dx = 2;
-            // Atgriežu bumbiņai sākuma ātrumu
             dy = -2;
-            // Lieku bumbiņai uzreiz lidot uz augšu, lai spēle uzreiz turpinās
             paddleX = (canvas.width - paddleWidth) / 2;
-            // Novietoju arī platformu atpakaļ pašā vidū
         }
-        // Beidzas bumbiņas atdzimšanas kods
     }
-    // Beidzas apakšmalas pārbaude
 
     if(rightPressed && paddleX < canvas.width - paddleWidth) {
-    // Ja spēlētājs tur nospiestu labo bultiņu un platforma nav izgājusi no labās malas
         paddleX += 7;
-        // Pabīdu platformu 
     }
-    // Beidzas labās pogas kustības pārbaude
     else if(leftPressed && paddleX > 0) {
-    // Ja spēlētājs tur kreiso bultiņu un platforma nav izgājis no kreisās malas
         paddleX -= 7;
-        // Pabīdu platformu 
     }
-    // Beidzas kreisās pogas kustības pārbaude
 
     x += dx;
-    // Pieskaitu bumbiņas X vietai ātrumu
     y += dy;
-    // Pieskaitu bumbiņas Y vietai ātrumu
 
     requestAnimationFrame(draw);
-    // Pasaku pārlūkam, lai tas izsauc draw funkciju vēlreiz, kad gatavs nākamajam kadram
 }
-// Beidzas draw funkcija
 
 draw();
-// Pirmo reizi manuāli palaižu draw funkciju, lai spēle sāktu darboties
 </script>
 </body>
 </html>
