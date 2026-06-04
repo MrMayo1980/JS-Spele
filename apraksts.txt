@@ -1,0 +1,50 @@
+Spēles "Block Crasher" Dokumentācija un Apraksts
+Šis dokuments sniedz pārskatu par izveidoto klasisko "Block Crasher"  pārlūkprogrammas spēli, paskaidrojot tās darbības pamatprincipus un novērtējot tās pašreizējo attīstības posmu, kā arī ieskicējot iespējamos uzlabojumus nākotnē.
+
+1. Pamata spēles funkcionalitātes darbības principi
+Spēle ir veidota, izmantojot HTML5 <canvas> elementu zīmēšanai un JavaScript programmēšanas valodu spēles loģikas vadīšanai. Tās darbība balstās uz šādiem pamatprincipiem:
+
+Spēles galvenais cikls (Game Loop): Funkcija draw() tiek nepārtraukti izsaukta, izmantojot requestAnimationFrame. Katrā kadrā ekrāns tiek pilnībā notīrīts (clearRect) un visi objekti (bumbiņa, platforma, bloki, punkti) tiek pārzīmēti no jauna atbilstoši to aktuālajām koordinātām. Tas rada plūstošas kustības ilūziju.
+
+Kustības matemātika: Bumbiņas pozīciju nosaka divi mainīgie x un y. Katrā kadrā šīm koordinātām tiek pieskaitīts ātrums (dx un dy). Ja ātrums ir pozitīvs, bumbiņa kustas uz priekšu/uz leju, ja negatīvs – atpakaļ/uz augšu.
+
+Atlekšanas loģika un sadursmes ar sienām:
+
+Kad bumbiņas x koordināta sasniedz kreiso vai labo ekrāna malu, mainīgais dx maina savu zīmi uz pretējo (dx = -dx), liekot bumbiņai atlekt.
+
+Kad bumbiņa sasniedz griestus (augšējo malu), mainīgais dy maina zīmi (dy = -dy), liekot tai lidot uz leju.
+
+Vadība un interakcija ar platformu: Spēlētājs ar tastatūras bultiņām (pa kreisi/pa labi) maina platformas paddleX pozīciju. Ja bumbiņa sasniedz apakšējo malu un tās x pozīcija sakrīt ar platformas atrašanās vietu, bumbiņa sekmīgi atlec atpakaļ gaisā.
+
+Sadursmju noteikšana ar blokiem (Collision Detection): Katrā kadrā programma pārbauda, vai bumbiņas koordinātas atrodas kāda aktīva bloka taisnstūra iekšpusē. Ja sadursme notiek:
+
+Bumbiņa maina vertikālo virzienu (dy = -dy).
+
+Bloka statuss tiek nomainīts uz 0 (tas vairs netiek zīmēts).
+
+Spēlētājam tiek pieskaitīts punkts.
+
+Atdzimšanas mehānika (Respawn): Ja spēlētājs nepaspēj aizlikt platformu priekšā un bumbiņa pieskaras zemei (apakšējai malai), tā uzreiz "atdzimst" laukuma centrā (canvas.width / 2 un canvas.height / 2), tās ātrums tiek restartēts un kustība uzreiz turpinās uz augšu. Tas pasargā spēli no tūlītēja "Game Over", padarot to draudzīgāku spēlētājam.
+
+2. Projekta pilnveides līmenis un turpmākie uzlabojumi
+Tas ir pilnībā spēlējams pamata prototips, kurā ir realizēts pilns spēles cikls: spēlētājs var vadīt platformu, iznīcināt blokus, krāt punktus, uzvarēt (iznīcinot visus blokus) vai turpināt spēli pēc bumbiņas nokrišanas, pateicoties integrētajai respawn funkcijai. Kods ir tīrs – virs spēles nav lieka teksta, kas novērstu uzmanību.
+
+Ko varētu pievienot turpmāk 
+Lai spēli padarītu saistošāku, ilgāk spēlējamu un vizuāli pievilcīgāku, tajā varētu ieviest šādus papildinājumus:
+
+Dzīvību sistēma 
+Vairāki līmeņi 
+Dažādu veidu bloki
+Bonusi un uzlabojumi
+Skaņas efekti un fona mūzika
+Apraksts
+Vizuālie efekti
+
+3. Mākslīgā intelekta izmantojums
+Es biju izmantojis AI apmēram 40-50% no visa JS daļas.
+
+4. Ārējie resursi
+Es biju izmantojis Google Gemini un W3Schools
+
+5. Pašvērtējums
+Es domāju ka nopelniju diapazonā no 5 līdz 7 jo biju izmantojis daudz AI.
